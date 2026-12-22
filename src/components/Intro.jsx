@@ -47,7 +47,7 @@ export default function Intro({ go }) {
       </div>
 
       <h2 className="disp section-title">
-        What I can do <span className="es">lo que peudo hacer</span>
+        What I can do <span className="es">lo que puedo hacer</span>
       </h2>
       <div className="neu-in rack">
         {SKILLS.map((s) => (
