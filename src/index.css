@@ -156,3 +156,45 @@ body { margin: 0; background: #0A1020; }
   .unit-proof, .unit-tools { grid-column: 2; }
   .unit-tools { margin-top: 6px; }
 }
+
+/* ---------- THE LAB ---------- */
+.lab-sub { margin: 14px 0 0; color: var(--mute); font-size: 18px; }
+.lab-filters { margin-top: 28px; display: flex; gap: 4px; overflow-x: auto; scrollbar-width: none; }
+.lab { margin-top: 20px; display: grid; grid-template-columns: 320px minmax(0, 1fr); gap: 24px; align-items: start; }
+
+.lab-list { display: flex; flex-direction: column; gap: 4px; padding: 12px; border-radius: 28px; }
+.lab-row { display: grid; grid-template-columns: 12px 1fr; gap: 2px 12px; align-items: center; min-height: 64px; padding: 10px 14px; border: none; border-radius: 18px; background: transparent; color: var(--text); font: inherit; text-align: left; cursor: pointer; transition: background 0.25s; }
+.lab-row .led { margin-top: 0; opacity: 0.25; box-shadow: none; transition: opacity 0.25s, box-shadow 0.25s; }
+.lab-row .lbl { grid-column: 2; }
+.lab-row:hover, .lab-row.on { background: var(--glass); }
+.lab-row.on .led { opacity: 1; box-shadow: 0 0 10px var(--acc); }
+.lab-row-title { font-size: 14px; font-weight: 700; }
+
+.lab-panel { display: flex; gap: 28px; align-items: flex-start; justify-content: space-between; padding: 28px; border-radius: 32px; animation: enter 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both; }
+.lab-copy { flex: 1; min-width: 0; }
+.lab-copy .lbl, .lab-copy .es { margin: 0; }
+.lab-title { margin: 10px 0 2px; font-size: clamp(24px, 3vw, 36px); font-weight: 800; letter-spacing: -0.04em; }
+.lab-hook { margin: 16px 0 0; font-size: 20px; line-height: 1.35; }
+.lab-copy .lab-head { margin: 24px 0 0; font-weight: 500; }
+.lab-body { margin: 6px 0 0; max-width: 56ch; font-size: 16px; line-height: 1.5; }
+.lab-stack { margin: 24px 0 0; padding: 0; display: flex; flex-wrap: wrap; gap: 8px; list-style: none; }
+.lab-stack li { padding: 7px 12px; border: 1px solid var(--glass-b); border-radius: 999px; color: var(--text); }
+.lab-link { display: inline-block; margin: 18px 18px 0 0; padding: 8px 0; color: var(--acc); font-weight: 600; text-underline-offset: 4px; }
+
+/* A phone frame made of nothing but CSS. --scale shrinks the real 390x844 app to fit. */
+.phone { --scale: 0.72; flex: none; width: calc(390px * var(--scale) + 16px); }
+.phone-screen { height: calc(844px * var(--scale) + 16px); padding: 8px; border-radius: 38px; background: #05070D; box-shadow: 0 24px 50px rgba(0, 0, 0, 0.4), inset 0 0 0 2px #2A3147; }
+.phone-screen iframe { display: block; width: 390px; height: 844px; border: 0; border-radius: 40px; background: #0A0F1A; transform: scale(var(--scale)); transform-origin: top left; }
+.phone-note { margin: 14px 0 0; text-align: center; }
+
+@media (max-width: 1100px) {
+  .lab { grid-template-columns: minmax(0, 1fr); }
+  .lab-list { flex-direction: row; overflow-x: auto; scrollbar-width: none; }
+  .lab-row { flex: none; }
+  .lab-panel { flex-direction: column; padding: 22px; }
+  .phone { align-self: center; }
+}
+
+@media (max-width: 380px) {
+  .phone { --scale: 0.6; }
+}

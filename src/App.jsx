@@ -3,6 +3,7 @@ import Blobs from './components/Blobs'
 import TopBar from './components/TopBar'
 import BottomBar from './components/BottomBar'
 import Home from './rooms/Home'
+import Lab from './rooms/Lab'
 import RoomPlaceholder from './rooms/RoomPlaceholder'
 
 export default function App() {
@@ -33,7 +34,7 @@ export default function App() {
       <TopBar screen={screen} go={go} theme={theme} toggleTheme={toggleTheme} />
 
       <main className="page" key={screen}>
-        {screen === 'home' ? <Home go={go} /> : <RoomPlaceholder id={screen} />}
+        {screen === 'home' ? <Home go={go} /> : screen === 'lab' ? <Lab /> : <RoomPlaceholder id={screen} />}
       </main>
 
       <BottomBar canGoBack={history.length > 0} back={back} go={go} />
