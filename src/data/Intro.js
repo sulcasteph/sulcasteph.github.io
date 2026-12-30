@@ -48,7 +48,7 @@ export const SKILLS = [
   {
     verb: 'Lead',
     es: 'lidero',
-    proof: 'I manage a three-person team building a Covey.Town feature across six sprints, from planning to demos to code review.',
+    proof: 'I led a three-person team that built a Covey.Town feature across six sprints, from planning to demos to code review.',
     tools: 'Sprint planning, Git, pull requests, Supabase',
   },
 ]

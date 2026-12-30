@@ -44,6 +44,6 @@ export const PROJECTS = [
     how: 'I ran the team and deployed our fork to AWS, with Supabase behind it and pull request reviews between us. Joining connects you to the new town before leaving the old one, so a failed join never strands you.',
     oops: 'Some bugs only showed up once all three features ran together. New friends looked offline until someone rejoined, so we made the server send their status the moment a request is accepted.',
     stack: ['AWS', 'Supabase', 'Git'],
-    links: [{ label: 'Visit the town', url: 'https://persian-junction-mild-remedies.trycloudflare.com/' }],
+    links: [],
   },
 ]
