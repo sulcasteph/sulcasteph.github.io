@@ -1,3 +1,4 @@
+import { useEffect, useRef } from 'react'
 import { ROOMS } from '../data/rooms'
 
 const TABS = [{ id: 'home', tab: 'Home' }, ...ROOMS]
@@ -5,6 +6,14 @@ const SUN = 'M12 3v2 M12 19v2 M5 5l1.4 1.4 M17.6 17.6 19 19 M3 12h2 M19 12h2 M5 
 const MOON = 'M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z'
 
 export default function TopBar({ screen, go, theme, toggleTheme }) {
+  const nav = useRef(null)
+
+  // On phones the tabs scroll sideways, so keep the current one in view
+  useEffect(() => {
+    const tab = nav.current.querySelector('.on')
+    nav.current.scrollTo({ left: tab.offsetLeft - nav.current.offsetLeft - 60, behavior: 'smooth' })
+  }, [screen])
+
   return (
     <header className="topbar">
       <div className="glass topbar-inner">
@@ -12,7 +21,7 @@ export default function TopBar({ screen, go, theme, toggleTheme }) {
           steph<span className="gold">.</span>
         </button>
 
-        <nav className="tabs" aria-label="Rooms">
+        <nav className="tabs" ref={nav} aria-label="Rooms">
           {TABS.map((t) => (
             <button
               key={t.id}

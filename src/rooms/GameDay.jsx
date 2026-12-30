@@ -55,6 +55,14 @@ export default function GameDay({ go }) {
 
       <h2 className="disp section-title">The garage <span className="es">el garaje</span></h2>
       <div className="garage">
+        <img src="/photos/civic.jpg" alt="My gray Honda Civic Sport" loading="lazy" />
+        <div>
+          <h3 className="disp">The Civic</h3>
+          <p className="es">mi carro</p>
+          <p>A gray ’26 Civic Sport. Takes me everywhere the S line doesn’t.</p>
+        </div>
+      </div>
+      <div className="garage flip">
         <img src="/photos/karting.jpg" alt="An indoor go-kart track at night with a kart coming around a lit corner" loading="lazy" />
         <div>
           <h3 className="disp">Karting nights</h3>

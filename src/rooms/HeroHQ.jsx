@@ -5,16 +5,25 @@ import { SQUAD } from '../data/squad'
 
 export default function HeroHQ() {
   const [heroId, setHeroId] = useState('steph')
+  const [pokes, setPokes] = useState(0)
   const hero = SQUAD.find((h) => h.id === heroId)
+  const line = hero.lines[pokes % hero.lines.length]
+
+  function pick(id) {
+    setHeroId(id)
+    setPokes(0)
+  }
 
   return (
     <section>
-      <RoomHead num="03" title="The Stack Squad" es="el escuadrón">Every builder needs a team. Pick a hero.</RoomHead>
+      <RoomHead num="03" title="The Stack Squad" es="el escuadrón">Every builder needs a team. Pick a hero, then poke them.</RoomHead>
 
       <div className="glass hq">
         <div className="hq-stage" key={hero.id}>
-          <p className="hq-says">{hero.says}</p>
-          <div className="hq-land"><Cast kind={hero.id} size={hero.size} /></div>
+          <p className="hq-says" aria-live="polite">{line}</p>
+          <button className="hq-land" onClick={() => setPokes(pokes + 1)} aria-label={`Poke ${hero.name}`}>
+            <span key={pokes} className={pokes > 0 ? 'boing' : ''}><Cast kind={hero.id} size={hero.size} /></span>
+          </button>
         </div>
 
         <div className="hq-info">
@@ -36,7 +45,7 @@ export default function HeroHQ() {
 
       <div className="hq-roster" role="group" aria-label="Choose a hero">
         {SQUAD.map((h) => (
-          <button key={h.id} className={`${h.id === heroId ? 'neu-in' : 'neu'} hq-pick`} aria-pressed={h.id === heroId} onClick={() => setHeroId(h.id)}>
+          <button key={h.id} className={`${h.id === heroId ? 'neu-in' : 'neu'} hq-pick`} aria-pressed={h.id === heroId} onClick={() => pick(h.id)}>
             <Cast kind={h.id} size={44} />
             <span>
               <strong>{h.name}</strong>

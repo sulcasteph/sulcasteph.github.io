@@ -1,7 +1,9 @@
 import { useState } from 'react'
+import Greeter from './Greeter'
+import Sky from './Sky'
 import { INTRO, FACTS, SKILLS } from '../data/Intro'
 
-export default function Intro({ go }) {
+export default function Intro({ go, startTour }) {
   const [voice, setVoice] = useState('pitch')
 
   return (
@@ -25,26 +27,31 @@ export default function Intro({ go }) {
           </div>
         </div>
 
-        <aside className="glass id-card">
-          <div className="voice" role="group" aria-label="Choose how I introduce myself">
-            <button className={`tab ${voice === 'pitch' ? 'on' : ''}`} aria-pressed={voice === 'pitch'} onClick={() => setVoice('pitch')}>
-              About me
-            </button>
-            <button className={`tab ${voice === 'real' ? 'on' : ''}`} aria-pressed={voice === 'real'} onClick={() => setVoice('real')}>
-              Acerca de mí
-            </button>
-          </div>
-
-          <dl className="facts">
-            {FACTS.map((f) => (
-              <div key={f.label} className="fact">
-                <dt className="lbl">{f.label}</dt>
-                <dd>{f[voice]}</dd>
-              </div>
-            ))}
-          </dl>
-        </aside>
+        <div className="hero-side">
+          <Greeter startTour={startTour} />
+          <aside className="glass id-card">
+            <div className="voice" role="group" aria-label="Choose how I introduce myself">
+              <button className={`tab ${voice === 'pitch' ? 'on' : ''}`} aria-pressed={voice === 'pitch'} onClick={() => setVoice('pitch')}>
+                About me
+              </button>
+              <button className={`tab ${voice === 'real' ? 'on' : ''}`} aria-pressed={voice === 'real'} onClick={() => setVoice('real')}>
+                Acerca de mí
+              </button>
+            </div>
+  
+            <dl className="facts">
+              {FACTS.map((f) => (
+                <div key={f.label} className="fact">
+                  <dt className="lbl">{f.label}</dt>
+                  <dd>{f[voice]}</dd>
+                </div>
+              ))}
+            </dl>
+          </aside>
+        </div>
       </div>
+
+      <Sky go={go} />
 
       <h2 className="disp section-title">
         What I can do <span className="es">lo que puedo hacer</span>

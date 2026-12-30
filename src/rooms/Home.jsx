@@ -2,10 +2,10 @@ import { ROOMS } from '../data/rooms'
 
 import Intro from '../components/Intro'
 
-export default function Home({ go }) {
+export default function Home({ go, startTour, replayIntro }) {
   return (
     <section>
-      <Intro go={go} />
+      <Intro go={go} startTour={startTour} />
       <h2 className="disp section-title">
         Pick a room <span className="es">elige un cuarto</span>
       </h2>
@@ -19,6 +19,7 @@ export default function Home({ go }) {
           </button>
         ))}
       </div>
+      <button className="replay" onClick={replayIntro}>Replay the intro</button>
     </section>
   )
 }
