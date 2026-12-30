@@ -17,7 +17,7 @@ export const ARTISTS = [
   },
   {
     id: 'decks', name: 'DJ Steph', genre: 'House · in training',
-    note: 'I just got a DDJ-FLX4 and I’m learning to mix. First set coming eventually.',
+    note: 'I just got a DDJ-FLX4 and I’m learning to mix. Until then, you try.',
     cover: 'conic-gradient(#0E7490 0 25%, #0B3B4A 0 50%, #0E7490 0 75%, #0B3B4A 0) 0 0 / 36px 36px',
   },
 ]

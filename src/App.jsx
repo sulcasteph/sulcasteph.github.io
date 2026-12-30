@@ -15,7 +15,7 @@ import ScreenTime from './rooms/ScreenTime'
 import GameDay from './rooms/GameDay'
 import OutAndAbout from './rooms/OutAndAbout'
 import Familia from './rooms/Familia'
-import { play, stop } from './music'
+import useDecks from './useDecks'
 
 // Room id -> component. To add a room: import it, then add it here and in data/rooms.js.
 const SCREENS = {
@@ -43,8 +43,7 @@ export default function App() {
   const [theme, setTheme] = useState('night')
   const [screen, setScreen] = useState('home')
   const [history, setHistory] = useState([])
-  const [station, setStation] = useState('house')
-  const [playing, setPlaying] = useState(false)
+  const music = useDecks() // lives up here, not in the Jukebox, so songs keep playing when you change rooms
 
   function go(id) {
     if (id === screen) return
@@ -64,18 +63,6 @@ export default function App() {
     setTheme(theme === 'night' ? 'day' : 'night')
   }
 
-  function toggleMusic() {
-    if (playing) stop()
-    else play(station)
-    setPlaying(!playing)
-  }
-
-  function pickStation(id) {
-    setStation(id)
-    play(id)
-    setPlaying(true)
-  }
-
   function startTour() {
     setGuideOpen(true)
     go('lab')
@@ -87,13 +74,11 @@ export default function App() {
     setFlyby(true)
   }
 
-  // The music lives up here, not in the Jukebox, so it keeps playing when you change rooms
-  const music = { station, playing, toggleMusic, pickStation }
   const Screen = SCREENS[screen]
 
   return (
-    <div className={`app ${theme} ${playing ? 'grooving' : ''}`}>
-      {booting && <Boot onMusic={() => pickStation(station)} onDone={finishIntro} />}
+    <div className={`app ${theme} ${music.playing ? 'grooving' : ''}`}>
+      {booting && <Boot onMusic={() => music.toggle(1)} onDone={finishIntro} />}
       {/* inert = can't be clicked or tabbed to while the intro covers it */}
       <div inert={booting}>
         <Blobs />

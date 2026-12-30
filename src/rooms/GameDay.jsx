@@ -42,6 +42,16 @@ export default function GameDay({ go }) {
         </div>
       </div>
 
+      <div className="garage game-night">
+        <img src="/photos/knicks-game.jpg" alt="A Knicks game playing on my iPad" loading="lazy" />
+        <div>
+          <h2 className="disp">Game night at my desk</h2>
+          <p className="es">noche de Knicks</p>
+          <p>Homework on the laptop, Knicks on the iPad. Guess which one gets my attention.</p>
+          <button className="btn btn-neu" onClick={() => go('lab')}>Try my Knicks app</button>
+        </div>
+      </div>
+
       <div className="tiles">
         {TEAMS.map((t) => (
           <article key={t.name} className="neu team">
@@ -51,7 +61,6 @@ export default function GameDay({ go }) {
           </article>
         ))}
       </div>
-      <button className="btn btn-neu court-link" onClick={() => go('lab')}>Try my Knicks app in the Lab</button>
 
       <h2 className="disp section-title">The garage <span className="es">el garaje</span></h2>
       <div className="garage">

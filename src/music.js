@@ -1,69 +1,83 @@
-// A tiny music machine. No audio files: the browser plays every note live.
-// Each "step" is a 16th note, and 16 steps make one bar.
+// The music engine. No audio files: the browser plays every note live (Web Audio API).
+//
+// The path the sound takes:
+//   deck 1 -> bass knob -> fader side 1 -+
+//   deck 2 -> bass knob -> fader side 2 -+-> master -> speakers
+//   pads   ------------------------------+
 
-export const STATIONS = [
-  { id: 'house', label: 'House', es: 'pa’ bailar', bpm: 122, title: 'deep house, late night' },
-  { id: 'rnb', label: 'R&B', es: 'suavecito', bpm: 66, title: 'slow jams, 2 a.m.' },
-  { id: 'lofi', label: 'Lo-fi', es: 'tranqui', bpm: 78, title: 'lo-fi for debugging' },
-]
+import { TRACKS } from './data/tracks'
 
-// Four chords per station, one per bar. The numbers are piano keys (60 = middle C).
-const CHORDS = {
-  house: [[57, 60, 64, 67], [53, 57, 60, 64], [48, 52, 55, 59], [55, 59, 62, 65]],
-  rnb: [[61, 65, 68, 72], [60, 63, 67, 70], [58, 61, 65, 68], [63, 67, 70, 73]],
-  lofi: [[53, 57, 60, 64], [52, 55, 59, 62], [50, 53, 57, 60], [48, 52, 55, 59]],
+// One bar is 16 boxes. x = hit the drum, dot = silence.
+const BEATS = {
+  house:   { kick: 'x...x...x...x...', snare: '....x.......x...', hat: '..x...x...x...x.', bass: '..x...x...x...x.', stab: '...x..x....x....' },
+  dembow:  { kick: 'x...x...x...x...', snare: '...x..x....x..x.', hat: 'x.x.x.x.x.x.x.x.', bass: 'x..x..x.x..x..x.', stab: '..x...x...x...x.' },
+  boombap: { kick: 'x......x..x.....', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.x.', bass: 'x.......x.......', stab: '' },
+  slow:    { kick: 'x........x......', snare: '....x.......x...', hat: 'x.x.x.x.x.x.x.xx', bass: 'x.........x.....', stab: '' },
 }
 
-let ctx, out, noise, timer
-let step = 0
-let nextTime = 0
+let ctx, master, noise, analyser
+const decks = {} // 1 and 2
 
 function setup() {
+  if (ctx) return
   ctx = new AudioContext()
-  out = ctx.createGain()
-  out.gain.value = 0.5
-  const filter = ctx.createBiquadFilter() // takes the harsh highs off
-  filter.type = 'lowpass'
-  filter.frequency.value = 2600
-  out.connect(filter).connect(ctx.destination)
+  master = ctx.createGain()
+  master.gain.value = 0.6
+  analyser = ctx.createAnalyser() // lets the light bars see the sound
+  analyser.fftSize = 128
+  const limiter = ctx.createDynamicsCompressor() // stops two loud songs from crackling
+  master.connect(limiter).connect(analyser).connect(ctx.destination)
 
-  // One second of static, used for the snare and hi-hats
+  // One second of static, used for snares, hi-hats, and scratches
   noise = ctx.createBuffer(1, ctx.sampleRate, ctx.sampleRate)
   const data = noise.getChannelData(0)
   for (let i = 0; i < data.length; i++) data[i] = Math.random() * 2 - 1
+
+  for (const id of [1, 2]) {
+    const input = ctx.createGain()
+    const bass = ctx.createBiquadFilter()
+    bass.type = 'lowshelf'
+    bass.frequency.value = 220
+    const side = ctx.createGain()
+    input.connect(bass).connect(side).connect(master)
+    decks[id] = { input, bass, side, track: null, bpm: 120, step: 0, next: 0, timer: null }
+  }
+  crossfade(0.5)
 }
 
-function note(key, t, length, type, volume) {
+/* ---------- INSTRUMENTS ---------- */
+function note(out, key, t, length, type, volume) {
   const osc = ctx.createOscillator()
   const gain = ctx.createGain()
   osc.type = type
   osc.frequency.value = 440 * 2 ** ((key - 69) / 12) // piano key -> pitch
   gain.gain.setValueAtTime(0.0001, t)
-  gain.gain.exponentialRampToValueAtTime(volume, t + Math.min(0.15, length * 0.3))
+  gain.gain.exponentialRampToValueAtTime(volume, t + Math.min(0.12, length * 0.3))
   gain.gain.exponentialRampToValueAtTime(0.0001, t + length)
   osc.connect(gain).connect(out)
   osc.start(t)
   osc.stop(t + length + 0.05)
 }
 
-function kick(t) {
+function slide(out, from, to, t, length, type, volume) {
   const osc = ctx.createOscillator()
   const gain = ctx.createGain()
-  osc.frequency.setValueAtTime(115, t)
-  osc.frequency.exponentialRampToValueAtTime(42, t + 0.15)
-  gain.gain.setValueAtTime(0.65, t)
-  gain.gain.exponentialRampToValueAtTime(0.0001, t + 0.32)
+  osc.type = type
+  osc.frequency.setValueAtTime(from, t)
+  osc.frequency.exponentialRampToValueAtTime(to, t + length * 0.6)
+  gain.gain.setValueAtTime(volume, t)
+  gain.gain.exponentialRampToValueAtTime(0.0001, t + length)
   osc.connect(gain).connect(out)
   osc.start(t)
-  osc.stop(t + 0.35)
+  osc.stop(t + length + 0.05)
 }
 
-function hit(t, pitch, volume, length) {
+function hit(out, t, pitch, volume, length, type = 'highpass') {
   const src = ctx.createBufferSource()
   const filter = ctx.createBiquadFilter()
   const gain = ctx.createGain()
   src.buffer = noise
-  filter.type = 'highpass'
+  filter.type = type
   filter.frequency.value = pitch
   gain.gain.setValueAtTime(volume, t)
   gain.gain.exponentialRampToValueAtTime(0.0001, t + length)
@@ -72,52 +86,112 @@ function hit(t, pitch, volume, length) {
   src.stop(t + length + 0.02)
 }
 
-function playStep(station, t, len) {
-  const s = step % 16
-  const chord = CHORDS[station][Math.floor(step / 16) % 4]
-  const bass = chord[0] - 24
+/* ---------- PLAYING A TRACK ---------- */
+const stepLength = (deck) => 60 / deck.bpm / 4
 
-  if (station === 'house') {
-    if (s % 4 === 0) kick(t)
-    if (s === 4 || s === 12) hit(t, 1200, 0.15, 0.13)
-    if (s % 4 === 2) {
-      hit(t, 8000, 0.06, 0.12)
-      note(bass, t, len * 1.6, 'sine', 0.16)
-    }
-    if (s === 3 || s === 6 || s === 11) chord.forEach((n) => note(n, t, len * 1.4, 'triangle', 0.035))
-    return
-  }
+function playStep(deck, t) {
+  const { track, input } = deck
+  const len = stepLength(deck)
+  const s = deck.step % 16
+  const chord = track.chords[Math.floor(deck.step / 16) % 4]
+  const beat = BEATS[track.beat]
 
-  // R&B and lo-fi share a slower groove
-  const slow = station === 'rnb'
-  if (s === 0) {
-    chord.forEach((n) => note(n, t, len * 16, 'triangle', 0.028))
-    note(bass + 12, t, len * 8, 'sine', 0.13)
-  }
-  if (s === 0 || s === (slow ? 9 : 7) || (!slow && s === 10)) kick(t)
-  if (s === 4 || s === 12) hit(t, slow ? 2600 : 1800, 0.12, slow ? 0.09 : 0.18)
-  if (s % 2 === 0) hit(t, 7500, 0.025, 0.05)
-  if (s === 6 || s === 14) note(chord[(step + s) % 4] + 12, t, len * 3, 'sine', 0.03)
+  if (beat.kick[s] === 'x') slide(input, 120, 42, t, 0.32, 'sine', 0.7)
+  if (beat.snare[s] === 'x') hit(input, t, 1500, 0.16, 0.14)
+  if (beat.hat[s] === 'x') hit(input, t, 7500, 0.035, 0.06)
+  if (beat.bass[s] === 'x') note(input, chord[0] - 24 + (chord[0] < 52 ? 12 : 0), t, len * 1.8, 'sine', 0.2)
+  if (beat.stab[s] === 'x') chord.forEach((k) => note(input, k, t, len * 1.4, 'triangle', 0.04))
+  if (!beat.stab && s === 0) chord.forEach((k) => note(input, k, t, len * 16, 'triangle', 0.035)) // slow songs hold the chord
+  if (track.lead[s] !== '.') note(input, chord[track.lead[s]] + 12, t, len * 2.5, 'sine', 0.05)
 }
 
-export function play(stationId) {
-  if (!ctx) setup()
-  ctx.resume()
-  clearInterval(timer)
-  step = 0
-  nextTime = ctx.currentTime + 0.08
-  const len = 60 / STATIONS.find((s) => s.id === stationId).bpm / 4
+export function load(id, trackId, bpm) {
+  setup()
+  decks[id].track = TRACKS.find((t) => t.id === trackId)
+  decks[id].bpm = bpm
+  decks[id].step = 0
+}
 
-  // Every 60ms, line up any notes due in the next quarter second
-  timer = setInterval(() => {
-    while (nextTime < ctx.currentTime + 0.25) {
-      playStep(stationId, nextTime, len)
-      nextTime += len
-      step++
+export function start(id) {
+  setup()
+  ctx.resume()
+  const deck = decks[id]
+  clearInterval(deck.timer)
+  deck.step = 0
+  deck.next = ctx.currentTime + 0.08
+  // Every 60ms, line up the notes due in the next quarter second
+  deck.timer = setInterval(() => {
+    if (deck.next < ctx.currentTime - 0.5) deck.next = ctx.currentTime + 0.05 // tab was asleep, skip ahead
+    while (deck.next < ctx.currentTime + 0.25) {
+      playStep(deck, deck.next)
+      deck.next += stepLength(deck)
+      deck.step++
     }
   }, 60)
 }
 
-export function stop() {
-  clearInterval(timer)
+export function stop(id) {
+  if (decks[id]) clearInterval(decks[id].timer)
+}
+
+/* ---------- THE CONTROLS ---------- */
+export function setBpm(id, bpm) {
+  if (decks[id]) decks[id].bpm = bpm
+}
+
+// Restart this deck exactly when the other one starts its next bar, so the beats land together
+export function lineUp(id) {
+  const deck = decks[id]
+  const other = decks[id === 1 ? 2 : 1]
+  const stepsLeft = (16 - (other.step % 16)) % 16
+  deck.step = 0
+  deck.next = other.next + stepsLeft * stepLength(other)
+}
+
+export function setBass(id, on) {
+  setup()
+  decks[id].bass.gain.setTargetAtTime(on ? 0 : -30, ctx.currentTime, 0.03)
+}
+
+// 0 = only deck 1, 1 = only deck 2. The curve keeps the volume steady in the middle.
+export function crossfade(x) {
+  setup()
+  decks[1].side.gain.setTargetAtTime(Math.cos((x * Math.PI) / 2), ctx.currentTime, 0.02)
+  decks[2].side.gain.setTargetAtTime(Math.sin((x * Math.PI) / 2), ctx.currentTime, 0.02)
+}
+
+export function scratch(id, speed) {
+  setup()
+  ctx.resume()
+  const t = ctx.currentTime
+  hit(master, t, 500 + Math.min(Math.abs(speed), 40) * 70, 0.35, 0.09, 'bandpass')
+  // Duck the song for a moment, like a hand on the record
+  const g = decks[id].input.gain
+  g.cancelScheduledValues(t)
+  g.setTargetAtTime(0.12, t, 0.01)
+  g.setTargetAtTime(1, t + 0.12, 0.05)
+}
+
+export const PADS = [
+  { label: 'Kick', key: '1', play: (t) => slide(master, 150, 40, t, 0.4, 'sine', 0.9) },
+  { label: 'Snare', key: '2', play: (t) => hit(master, t, 1300, 0.4, 0.2) },
+  { label: 'Clap', key: '3', play: (t) => [0, 0.02, 0.04].forEach((d) => hit(master, t + d, 1100, 0.3, 0.12, 'bandpass')) },
+  { label: 'Hat', key: '4', play: (t) => hit(master, t, 8000, 0.2, 0.08) },
+  { label: 'Horn', key: '5', play: (t) => [0, 0.16, 0.32].forEach((d) => [440, 554, 659].forEach((f) => slide(master, f, f * 0.97, t + d, d === 0.32 ? 0.6 : 0.13, 'sawtooth', 0.07))) },
+  { label: 'Laser', key: '6', play: (t) => slide(master, 1800, 120, t, 0.35, 'square', 0.1) },
+  { label: 'Riser', key: '7', play: (t) => slide(master, 180, 1500, t, 1.6, 'sawtooth', 0.09) },
+  { label: 'Drop', key: '8', play: (t) => slide(master, 220, 32, t, 1.4, 'sine', 0.8) },
+]
+
+export function hitPad(i) {
+  setup()
+  ctx.resume()
+  PADS[i].play(ctx.currentTime + 0.01)
+}
+
+// How loud each slice of the sound is right now, low notes first (0 to 255)
+export function getLevels() {
+  const levels = new Uint8Array(64)
+  if (analyser) analyser.getByteFrequencyData(levels)
+  return levels
 }

@@ -337,21 +337,9 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 .hq-pick strong { display: block; margin-bottom: 4px; }
 
 /* ---------- JUKEBOX ---------- */
-.juke { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: start; margin-top: 36px; }
-.juke-box { padding: 22px 22px 26px; border-radius: 160px 160px 34px 34px; text-align: center; }
-.juke-window { position: relative; display: grid; place-items: center; height: 250px; border-radius: 140px 140px 20px 20px; }
-.vinyl { display: grid; place-items: center; width: 180px; height: 180px; border-radius: 50%; background: repeating-radial-gradient(circle, #0A0E1A 0 2px, #1C2440 3px, #0A0E1A 4px); animation: spin 2.4s linear infinite paused; }
-.grooving .vinyl { animation-play-state: running; }
-.vinyl span { display: grid; place-items: center; width: 68px; height: 68px; border-radius: 50%; background: var(--gold); color: #0A1020; font-size: 11px; font-weight: 800; }
+.juke-room { position: relative; }
+.juke-room > :not(.notes) { position: relative; }
 @keyframes spin { to { transform: rotate(360deg); } }
-.juke-disco { position: absolute; right: 8px; bottom: 6px; }
-.juke-lcd { display: flex; justify-content: space-between; gap: 10px; margin: 18px 0 0; padding: 12px 16px; border-radius: 14px; background: #060A14; color: #6EE7B7; font: 13px 'JetBrains Mono', monospace; text-align: left; }
-.juke-lcd span:last-child { flex: none; }
-.juke-stations { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; margin: 20px 0; }
-.juke-station { display: flex; flex-direction: column; align-items: center; justify-content: center; min-height: 70px; border: none; border-radius: 18px; color: var(--text); font: inherit; cursor: pointer; }
-.juke-station.on { color: var(--acc); }
-.juke-station .es { font-size: 17px; }
-.juke-heading { margin-top: 0; font-size: 28px; }
 .sleeves { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 44px; margin: 22px 34px 0 0; }
 .sleeve { position: relative; aspect-ratio: 1; padding: 0; border: none; border-radius: 18px; background: none; cursor: pointer; }
 .sleeve-disc { position: absolute; inset: 6%; border-radius: 50%; background: radial-gradient(circle, var(--gold) 0 16%, transparent 16.5%), repeating-radial-gradient(circle, #0A0E1A 0 2px, #1C2440 3px, #0A0E1A 4px); transition: transform 0.6s cubic-bezier(0.2, 1.2, 0.4, 1); }
@@ -361,6 +349,74 @@ button:focus-visible, a:focus-visible { outline: 3px solid var(--gold); outline-
 .juke-note { margin-top: 24px; padding: 20px 22px; border-radius: 22px; }
 .juke-note p { margin: 0; line-height: 1.5; }
 .juke-note h3 { margin: 6px 0; font-size: 20px; }
+
+/* Floating notes: hidden until something plays */
+.juke-room > .notes { z-index: 1; }
+.notes { position: absolute; inset: 0; overflow: clip; pointer-events: none; opacity: 0; transition: opacity 1s; }
+.grooving .notes { opacity: 0.55; }
+.notes span { position: absolute; top: 1100px; color: var(--acc); line-height: 1; animation: float-up 10s linear infinite; }
+.notes span:nth-child(3n) { color: var(--gold); }
+@keyframes float-up { 0% { transform: translate(0, 0) rotate(-12deg); opacity: 0; } 12% { opacity: 1; } 50% { transform: translate(36px, -550px) rotate(16deg); } 85% { opacity: 1; } 100% { transform: translate(-16px, -1100px) rotate(-10deg); opacity: 0; } }
+
+/* The DJ board. It stays dark in day mode, like real gear. */
+.board { margin-top: 36px; padding: 22px; border-radius: 34px; background: linear-gradient(#1D2540, #131A2E); color: #EAF0FF; box-shadow: 0 34px 70px rgba(0, 0, 0, 0.4), inset 0 1px 0 rgba(255, 255, 255, 0.14); }
+.board-screen { padding: 14px 18px; border-radius: 18px; background: #060A14; }
+.viz { display: block; width: 100%; height: 70px; }
+.board-hint { min-height: 24px; margin: 12px 0 0; color: #C4D0EE; font-size: 15px; line-height: 1.5; }
+.board-hint strong { margin-right: 6px; color: var(--gold); }
+.board-main { display: grid; grid-template-columns: minmax(0, 1fr) 270px minmax(0, 1fr); gap: 26px; align-items: end; margin-top: 22px; }
+
+.deck { display: flex; flex-direction: column; align-items: center; gap: 16px; min-width: 0; }
+.deck-lcd { display: flex; justify-content: space-between; gap: 10px; width: 100%; margin: 0; padding: 10px 14px; border-radius: 12px; background: #060A14; color: #6EE7B7; font: 13px 'JetBrains Mono', monospace; }
+.deck-lcd strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.deck-lcd span { flex: none; }
+.jog { width: min(100%, 250px); aspect-ratio: 1; padding: 12px; border: none; border-radius: 50%; background: conic-gradient(#3A4668, #232C48, #3A4668, #232C48, #3A4668); box-shadow: 0 14px 28px rgba(0, 0, 0, 0.45); cursor: grab; touch-action: none; }
+.jog:active { cursor: grabbing; }
+.deck.playing .jog { box-shadow: 0 0 0 3px #8FD3FF, 0 0 34px rgba(143, 211, 255, 0.45); }
+.jog-turn, .jog-disc { display: block; position: relative; width: 100%; height: 100%; border-radius: 50%; }
+.jog-disc { background: repeating-radial-gradient(circle, #0A0E1A 0 3px, #1C2440 4px, #0A0E1A 5px); animation: spin 1.9s linear infinite paused; }
+.deck.playing .jog-disc { animation-play-state: running; }
+.jog:active .jog-disc { animation-play-state: paused; }
+.jog-label { position: absolute; inset: 31%; border-radius: 50%; }
+.jog-mark { position: absolute; top: 5%; left: calc(50% - 3px); width: 6px; height: 22%; border-radius: 6px; background: #F4F6FA; }
+.deck-btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; width: 100%; }
+.key { min-height: 50px; border: none; border-radius: 14px; background: #2A3454; color: #EAF0FF; font: inherit; font-weight: 600; cursor: pointer; box-shadow: 0 4px 0 #0C1122; }
+.key:active { transform: translateY(3px); box-shadow: 0 1px 0 #0C1122; }
+.key.lit { background: var(--gold); color: #0A1020; }
+.key.lit.blue { background: #2B5BD7; color: #FFFFFF; }
+.tempo { display: flex; align-items: center; gap: 12px; width: 100%; font-size: 14px; }
+
+.mixer { display: flex; flex-direction: column; gap: 22px; }
+.pads { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+.pad { position: relative; min-height: 60px; border: none; border-radius: 14px; background: #2A3454; color: #EAF0FF; font: inherit; font-weight: 600; cursor: pointer; touch-action: manipulation; transition: background 0.25s, box-shadow 0.25s; }
+.pad small { position: absolute; top: 5px; right: 9px; color: #A9B8DC; font-size: 12px; font-weight: 400; }
+.pad.hot { background: #8FD3FF; color: #0A1020; box-shadow: 0 0 26px rgba(143, 211, 255, 0.8); transition: none; }
+.pad.hot small { color: #0A1020; }
+.fader { display: flex; align-items: center; gap: 12px; padding: 12px 14px; border-radius: 16px; background: #0E1428; font-weight: 700; }
+
+.board input[type='range'] { flex: 1; min-width: 0; height: 34px; margin: 0; background: transparent; appearance: none; -webkit-appearance: none; cursor: pointer; }
+.board input[type='range']::-webkit-slider-runnable-track { height: 6px; border-radius: 6px; background: #05080F; }
+.board input[type='range']::-moz-range-track { height: 6px; border-radius: 6px; background: #05080F; }
+.board input[type='range']::-webkit-slider-thumb { width: 20px; height: 32px; margin-top: -13px; border: none; border-radius: 6px; background: linear-gradient(90deg, #C9D1DE 42%, #1C2440 42% 58%, #C9D1DE 58%); -webkit-appearance: none; }
+.board input[type='range']::-moz-range-thumb { width: 20px; height: 32px; border: none; border-radius: 6px; background: linear-gradient(90deg, #C9D1DE 42%, #1C2440 42% 58%, #C9D1DE 58%); }
+.board input[type='range']:focus-visible { outline: 3px solid var(--gold); outline-offset: 2px; border-radius: 8px; }
+
+/* The record crate */
+.crate { margin-top: 24px; text-align: center; }
+.crate-row { position: relative; height: 280px; perspective: 900px; overflow: clip; }
+.record { position: absolute; top: 22px; left: 50%; z-index: calc(20 - var(--far)); width: 230px; height: 230px; margin-left: -115px; border: none; border-radius: 16px; box-shadow: 0 18px 36px rgba(0, 0, 0, 0.4); cursor: pointer; transform: translateX(calc(var(--side) * 110px + var(--away) * 62px)) rotateY(calc(var(--side) * -48deg)) scale(0.86); transition: transform 0.5s cubic-bezier(0.2, 0.9, 0.3, 1); }
+.record.front { transform: none; }
+.record.hidden { opacity: 0; pointer-events: none; }
+.crate-info { display: flex; align-items: center; justify-content: center; gap: 20px; }
+.crate-info > div { width: 260px; }
+.crate-info h3 { margin: 0; font-size: 20px; }
+.crate-info p { margin: 6px 0 0; color: var(--mute); }
+.crate-flip { flex: none; width: 52px; height: 52px; border: none; border-radius: 50%; font-size: 26px; line-height: 1; cursor: pointer; }
+.crate-load { display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 20px; }
+
+.rotation { display: grid; grid-template-columns: minmax(0, 1fr) 320px; gap: 40px; align-items: center; }
+.rotation .sleeves { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 44px; margin: 22px 44px 0 0; }
+.now-skip { flex: none; width: 44px; height: 44px; border: none; border-radius: 50%; background: transparent; color: var(--text); font-size: 13px; cursor: pointer; }
 
 /* ---------- MENU ---------- */
 .menu { display: grid; grid-template-columns: 1fr 1fr; gap: 48px; align-items: center; margin-top: 36px; }
@@ -391,6 +447,8 @@ section > header + .tiles { margin-top: 36px; }
 .tv .es { margin: 0; }
 .tv-note { max-width: 42ch; margin: 14px 0 26px; font-size: 18px; line-height: 1.5; }
 
+.tv-remote { margin-bottom: 18px; }
+
 /* ---------- GAME DAY ---------- */
 .court { display: grid; grid-template-columns: 1fr 1fr; gap: 24px; margin-top: 36px; padding: 28px; border-radius: 36px; }
 .hoop { position: relative; height: 320px; border-radius: 26px; background: linear-gradient(#13295E 0 78%, #B9723A 78%); overflow: hidden; }
@@ -411,7 +469,9 @@ section > header + .tiles { margin-top: 36px; }
 .team h2 { margin: 0; font-size: 18px; }
 .team p { margin: 6px 0 0; line-height: 1.5; }
 .team .es { font-size: 21px; }
-.court-link { margin-top: 28px; }
+.game-night { margin: 44px 0; }
+.game-night h2 { margin: 0; font-size: 24px; }
+.game-night .btn { margin-top: 20px; }
 .garage { display: grid; grid-template-columns: 1.2fr 1fr; gap: 36px; align-items: center; margin-top: 24px; }
 .garage + .garage { margin-top: 40px; }
 .garage.flip { grid-template-columns: 1fr 1.2fr; }
@@ -439,11 +499,26 @@ section > header + .tiles { margin-top: 36px; }
 
 /* ---------- SMALL SCREENS ---------- */
 @media (max-width: 860px) {
-  .scout, .hq, .juke, .menu, .tv, .court, .garage, .stop { grid-template-columns: minmax(0, 1fr); gap: 32px; }
+  .scout, .hq, .rotation, .menu, .tv, .court, .garage, .stop { grid-template-columns: minmax(0, 1fr); gap: 32px; }
   .hq, .court { padding: 18px; }
   .hq-stage { min-height: 340px; }
   .garage.flip { grid-template-columns: minmax(0, 1fr); }
   .garage.flip img { order: 0; }
+  .board { padding: 14px; border-radius: 26px; }
+  .board-hint { min-height: 90px; } /* room for the longest tip, so the buttons never jump */
+  .board-main { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 20px 14px; }
+  .mixer { grid-column: 1 / -1; order: 3; }
+  .pads { grid-template-columns: repeat(4, 1fr); }
+  .deck-btns { gap: 6px; }
+  .deck-btns .play { grid-column: 1 / -1; }
+  .deck-btns { grid-template-columns: 1fr 1fr; }
+  .key { font-size: 14px; }
+  .deck-lcd { flex-direction: column; gap: 2px; font-size: 12px; }
+  .tempo span { display: none; }
+  .rotation .sleeves { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px 44px; }
+  .crate-info { gap: 10px; }
+  .crate-info > div { width: 210px; }
+  .now-skip { width: 36px; }
   .hero-side { display: contents; } /* lets mini Steph move above the name */
   .greeter { order: -1; padding: 0; }
   .greeter .bubble { margin-bottom: 10px; }
@@ -464,7 +539,8 @@ section > header + .tiles { margin-top: 36px; }
   .flyby { display: none; }
   .fly-byte { left: 12%; } .fly-ducky { left: 44%; } .fly-disco { left: 72%; }
   .boot-train { left: 20%; }
-  .cbob, .cblink, .vinyl, .hq-land, .tv-static, .ball, .scout-list, .stop { animation: none; }
+  .cbob, .cblink, .jog-disc, .notes span, .hq-land, .tv-static, .ball, .scout-list, .stop { animation: none; }
   .tv-static { display: none; }
-  .plate { transition: none; }
+  .notes { display: none; }
+  .plate, .record { transition: none; }
 }
