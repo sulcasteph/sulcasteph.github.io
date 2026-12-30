@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Homelab from '../components/Homelab'
 import { FILTERS, PROJECTS } from '../data/projects'
 
 export default function Lab() {
@@ -85,6 +86,8 @@ export default function Lab() {
           )}
         </article>
       </div>
+
+      {selected.id === 'homelab' && <Homelab />}
     </section>
   )
 }
