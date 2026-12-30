@@ -1,16 +1,23 @@
-# React + Vite
+# Steph OS
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+My portfolio, built as a small app with rooms instead of one long page.
 
-Currently, two official plugins are available:
+**Live:** https://sulcasteph.github.io
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+Built with React and Vite. No UI library: the layout, animations, characters, and record sleeves are all CSS and SVG. The Jukebox has no audio files, since the browser plays every note live with the Web Audio API.
 
-## React Compiler
+## How it works
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `src/App.jsx` remembers which room you are in and shows the matching component.
+- `src/rooms/` has one file per room.
+- `src/data/` holds the content. Adding a project or a dish means editing a list, not the layout.
+- `src/components/` has the pieces rooms share: top bar, bottom bar, room header, characters.
+- `src/music.js` is the music engine.
+- `.github/workflows/deploy.yml` builds and publishes the site on every push to `main`.
 
-## Expanding the ESLint configuration
+## Run it
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+```bash
+npm install
+npm run dev
+```
