@@ -21,3 +21,6 @@ Built with React and Vite. No UI library: the layout, animations, characters, an
 npm install
 npm run dev
 ```
+
+
+
